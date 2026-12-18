@@ -43,14 +43,14 @@ end
 local function format_session(session)
   local parts = {}
 
-  if session.updatedAt then
+  if type(session.updatedAt) == "string" then
     local ts = utils.timestamp_from_iso(session.updatedAt)
     if ts then
       table.insert(parts, "(" .. utils.make_relative(ts) .. ")")
     end
   end
 
-  if session.title then
+  if type(session.title) == "string" then
     table.insert(parts, session.title)
   else
     table.insert(parts, session.sessionId)
@@ -84,8 +84,9 @@ local function load_session(chat, selected)
 
     require("codecompanion.interactions.chat.acp.render").restore_session(chat, updates)
 
-    if selected.title then
-      chat:set_title(selected.title)
+    local title = type(selected.title) == "string" and selected.title or nil
+    if title then
+      chat:set_title(title)
     end
 
     utils.fire("ACPChatRestored", {
@@ -95,7 +96,7 @@ local function load_session(chat, selected)
       title = chat.title,
     })
 
-    utils.notify("Resumed session: " .. (selected.title or selected.sessionId), vim.log.levels.INFO)
+    utils.notify("Resumed session: " .. (title or selected.sessionId), vim.log.levels.INFO)
   else
     utils.notify("Failed to load session", vim.log.levels.ERROR)
   end
